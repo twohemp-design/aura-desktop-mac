@@ -102,7 +102,7 @@ Command:
 export AURA_RELEASE_SIGNING="true"
 export AURA_UPDATE_PROVIDER="github"
 export AURA_GITHUB_OWNER="twohemp-design"
-export AURA_GITHUB_REPO="aura-desktop"
+export AURA_GITHUB_REPO="aura-desktop-mac"
 export CSC_LINK="path-or-base64-developer-id-application-certificate"
 export CSC_KEY_PASSWORD="certificate-password"
 export APPLE_API_KEY="path-to-auth-key.p8"
@@ -127,6 +127,12 @@ macOS production builds:
 - create `.zip` and `latest-mac.yml` for `electron-updater`;
 - notarize the app so Gatekeeper accepts it on customer machines;
 - publish artifacts to the configured update provider when publishing is enabled.
+
+The macOS repository defaults to:
+
+```text
+twohemp-design/aura-desktop-mac
+```
 
 ## GitHub Releases
 

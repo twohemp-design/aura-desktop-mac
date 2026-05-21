@@ -2,7 +2,7 @@ const releaseSigning = process.env.AURA_RELEASE_SIGNING === "true";
 const updateUrl = process.env.AURA_UPDATE_URL || "";
 const updateProvider = process.env.AURA_UPDATE_PROVIDER || (updateUrl ? "generic" : "github");
 const githubOwner = process.env.AURA_GITHUB_OWNER || "twohemp-design";
-const githubRepo = process.env.AURA_GITHUB_REPO || "aura-desktop";
+const githubRepo = process.env.AURA_GITHUB_REPO || "aura-desktop-mac";
 const githubReleaseType = process.env.AURA_GITHUB_RELEASE_TYPE || "prerelease";
 const protocols = [
   {

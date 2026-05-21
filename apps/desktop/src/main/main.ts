@@ -3,6 +3,8 @@ import {
   BrowserWindow,
   ipcMain,
   Menu,
+  type MenuItemConstructorOptions,
+  nativeImage,
   Notification,
   shell,
   Tray,
@@ -44,6 +46,7 @@ let splashWindow: BrowserWindow | null = null;
 let tray: Tray | null = null;
 let isQuitting = false;
 let pendingDeepLink: string | null = null;
+let shouldShowMainWindowOnReady = true;
 
 const getAssetPath = (...segments: string[]) => {
   if (app.isPackaged) {
@@ -95,8 +98,63 @@ const resolveDeepLinkToAppUrl = (deepLink: string) => {
   }
 };
 
-const createMainWindow = async () => {
-  Menu.setApplicationMenu(null);
+const shouldStartHidden = () => {
+  if (process.platform === "darwin") {
+    return app.getLoginItemSettings().wasOpenedAsHidden;
+  }
+
+  return process.argv.includes("--hidden");
+};
+
+const configureApplicationMenu = () => {
+  if (process.platform !== "darwin") {
+    Menu.setApplicationMenu(null);
+    return;
+  }
+
+  const template: MenuItemConstructorOptions[] = [
+    {
+      label: "Aura",
+      submenu: [
+        { role: "about" },
+        { type: "separator" },
+        { role: "hide" },
+        { role: "hideOthers" },
+        { role: "unhide" },
+        { type: "separator" },
+        { role: "quit" },
+      ],
+    },
+    {
+      label: "Edit",
+      submenu: [
+        { role: "undo" },
+        { role: "redo" },
+        { type: "separator" },
+        { role: "cut" },
+        { role: "copy" },
+        { role: "paste" },
+        { role: "selectAll" },
+      ],
+    },
+    {
+      label: "Window",
+      submenu: [
+        { role: "minimize" },
+        { role: "zoom" },
+        { type: "separator" },
+        { role: "front" },
+      ],
+    },
+  ];
+
+  Menu.setApplicationMenu(Menu.buildFromTemplate(template));
+};
+
+const createMainWindow = async (options: { showWhenReady?: boolean } = {}) => {
+  const showWhenReady = options.showWhenReady ?? true;
+
+  configureApplicationMenu();
 
   mainWindow = new BrowserWindow({
     width: 1280,
@@ -121,7 +179,10 @@ const createMainWindow = async () => {
   mainWindow.once("ready-to-show", () => {
     closeSplashWindow(splashWindow);
     splashWindow = null;
-    mainWindow?.show();
+
+    if (showWhenReady) {
+      mainWindow?.show();
+    }
   });
 
   mainWindow.on("close", (event) => {
@@ -187,6 +248,12 @@ const handleDeepLink = async (deepLink: string) => {
     return false;
   }
 
+  if (!app.isReady()) {
+    pendingDeepLink = deepLink;
+    shouldShowMainWindowOnReady = true;
+    return true;
+  }
+
   if (!mainWindow) {
     pendingDeepLink = deepLink;
     await createMainWindow();
@@ -202,10 +269,21 @@ const handleDeepLink = async (deepLink: string) => {
   return false;
 };
 
-const createTray = () => {
-  const trayIcon = process.platform === "darwin" ? "aura-icon.png" : "aura-icon.ico";
+const getTrayImage = () => {
+  const source = nativeImage.createFromPath(getAssetPath("aura-icon.png"));
 
-  tray = new Tray(getAssetPath(trayIcon));
+  if (process.platform !== "darwin") {
+    return nativeImage.createFromPath(getAssetPath("aura-icon.ico"));
+  }
+
+  return source.resize({
+    width: 18,
+    height: 18,
+  });
+};
+
+const createTray = () => {
+  tray = new Tray(getTrayImage());
   tray.setToolTip("Aura");
   tray.setContextMenu(Menu.buildFromTemplate([
     {
@@ -343,6 +421,8 @@ if (!gotSingleInstanceLock) {
   configureUpdater(() => mainWindow);
 
   const settings = readSettings();
+  shouldShowMainWindowOnReady = !shouldStartHidden();
+
   app.setLoginItemSettings({
     openAtLogin: settings.launchAtStartup,
     openAsHidden: settings.openAsHidden,
@@ -369,14 +449,18 @@ if (!gotSingleInstanceLock) {
     configureSecurityPolicy(AURA_DESKTOP_URL);
     registerIpc();
     createTray();
-    splashWindow = createSplashWindow(getAssetPath("aura-icon.png"));
+
+    if (shouldShowMainWindowOnReady) {
+      splashWindow = createSplashWindow(getAssetPath("aura-icon.png"));
+    }
+
     const updateResult = await runStartupUpdateFlow((stage) => setSplashStage(splashWindow, stage));
 
     if (updateResult === "installing") {
       return;
     }
 
-    await createMainWindow();
+    await createMainWindow({ showWhenReady: shouldShowMainWindowOnReady });
   }).catch((error: unknown) => {
     log("error", "[startup] failed to start", error);
     app.quit();

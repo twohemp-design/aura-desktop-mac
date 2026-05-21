@@ -94,6 +94,8 @@ Production release builds use Electron Builder's signing/editing path and publis
 
 `npm run dist:mac` must run on macOS. It creates unsigned `.dmg` and `.zip` artifacts for internal testing. `npm run dist:mac:release` requires a Developer ID Application certificate and Apple notarization credentials.
 
+macOS update publishing defaults to the `twohemp-design/aura-desktop-mac` repository unless `AURA_GITHUB_REPO` is provided.
+
 ## Icon Source
 
 The current desktop icon is copied from the web app's `public/pwa-512x512.png` into `apps/desktop/assets/aura-icon.png`, then converted to `apps/desktop/assets/aura-icon.ico` for Windows and `apps/desktop/assets/aura-icon.icns` for macOS.
@@ -109,6 +111,8 @@ Production release builds set `AURA_RELEASE_SIGNING=true` and use Electron Build
 The app uses a single-instance lock. A second launch focuses the existing window.
 
 The app registers the `aura://` protocol. Deep links are converted into paths on the configured Aura origin. For example, `aura://invite/example` resolves to `/invite/example` on `AURA_DESKTOP_URL`.
+
+On macOS, `aura://` links that arrive before Electron finishes startup are queued and opened after the app is ready.
 
 The preload bridge exposes startup controls:
 
@@ -126,6 +130,8 @@ Current settings:
 - `closeToTray`;
 - `launchAtStartup`;
 - `openAsHidden`.
+
+On macOS, login startup honors Electron's `wasOpenedAsHidden` flag so the app can start at login without showing the main window, then open normally from the dock, tray menu, or a deep link.
 
 Bridge:
 

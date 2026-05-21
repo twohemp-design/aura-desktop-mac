@@ -10,60 +10,6 @@ permissions:
   contents: write
 
 jobs:
-  windows:
-    name: Build Windows installer
-    runs-on: windows-latest
-    env:
-      CSC_LINK: ${{ secrets.CSC_LINK }}
-      CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v5
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v5
-        with:
-          node-version: 22
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build
-        run: npm run build
-
-      - name: Publish signed release
-        if: ${{ env.CSC_LINK != '' && env.CSC_KEY_PASSWORD != '' }}
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          AURA_RELEASE_SIGNING: "true"
-          AURA_UPDATE_PROVIDER: "github"
-          AURA_GITHUB_OWNER: ${{ github.repository_owner }}
-          AURA_GITHUB_REPO: ${{ github.event.repository.name }}
-          AURA_GITHUB_RELEASE_TYPE: "prerelease"
-        run: npm run dist:release
-
-      - name: Build unsigned internal artifact
-        if: ${{ env.CSC_LINK == '' || env.CSC_KEY_PASSWORD == '' }}
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          AURA_UPDATE_PROVIDER: "github"
-          AURA_GITHUB_OWNER: ${{ github.repository_owner }}
-          AURA_GITHUB_REPO: ${{ github.event.repository.name }}
-          AURA_GITHUB_RELEASE_TYPE: "prerelease"
-        run: npm --workspace @aura/desktop run dist:dev-release
-
-      - name: Upload unsigned artifact
-        if: ${{ env.CSC_LINK == '' || env.CSC_KEY_PASSWORD == '' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: aura-desktop-windows-unsigned
-          path: |
-            apps/desktop/release/Aura-Setup-*.exe
-            apps/desktop/release/*.blockmap
-            apps/desktop/release/latest.yml
-
   macos:
     name: Build macOS DMG
     runs-on: macos-latest
