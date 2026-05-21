@@ -63,3 +63,54 @@ jobs:
             apps/desktop/release/Aura-Setup-*.exe
             apps/desktop/release/*.blockmap
             apps/desktop/release/latest.yml
+
+  macos:
+    name: Build macOS DMG
+    runs-on: macos-latest
+    env:
+      MAC_CSC_LINK: ${{ secrets.MAC_CSC_LINK }}
+      MAC_CSC_KEY_PASSWORD: ${{ secrets.MAC_CSC_KEY_PASSWORD }}
+      APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+      APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+      APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Publish signed and notarized release
+        if: ${{ env.MAC_CSC_LINK != '' && env.MAC_CSC_KEY_PASSWORD != '' && env.APPLE_API_KEY != '' && env.APPLE_API_KEY_ID != '' && env.APPLE_API_ISSUER != '' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          AURA_RELEASE_SIGNING: "true"
+          AURA_UPDATE_PROVIDER: "github"
+          AURA_GITHUB_OWNER: ${{ github.repository_owner }}
+          AURA_GITHUB_REPO: ${{ github.event.repository.name }}
+          AURA_GITHUB_RELEASE_TYPE: "prerelease"
+          CSC_LINK: ${{ env.MAC_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ env.MAC_CSC_KEY_PASSWORD }}
+        run: npm run dist:mac:release
+
+      - name: Build unsigned internal artifact
+        if: ${{ env.MAC_CSC_LINK == '' || env.MAC_CSC_KEY_PASSWORD == '' || env.APPLE_API_KEY == '' || env.APPLE_API_KEY_ID == '' || env.APPLE_API_ISSUER == '' }}
+        run: npm run dist:mac
+
+      - name: Upload unsigned macOS artifact
+        if: ${{ env.MAC_CSC_LINK == '' || env.MAC_CSC_KEY_PASSWORD == '' || env.APPLE_API_KEY == '' || env.APPLE_API_KEY_ID == '' || env.APPLE_API_ISSUER == '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: aura-desktop-macos-unsigned
+          path: |
+            apps/desktop/release/Aura-*.dmg
+            apps/desktop/release/Aura-*.zip
+            apps/desktop/release/*.blockmap
+            apps/desktop/release/latest-mac.yml

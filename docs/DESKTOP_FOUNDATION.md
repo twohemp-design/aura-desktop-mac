@@ -55,7 +55,9 @@ npm run dev
 npm run build
 npm --workspace @aura/desktop run pack
 npm run dist
+npm run dist:mac
 npm run dist:release
+npm run dist:mac:release
 ```
 
 ## Build Outputs
@@ -72,6 +74,14 @@ Windows installer:
 apps/desktop/release/Aura-Setup-0.1.0.exe
 ```
 
+macOS installer/update artifacts:
+
+```text
+apps/desktop/release/Aura-0.1.0-arm64.dmg
+apps/desktop/release/Aura-0.1.0-arm64.zip
+apps/desktop/release/latest-mac.yml
+```
+
 `npm run dist` creates a local unsigned installer for internal testing.
 
 `npm run dist:release` is the production path and requires:
@@ -82,9 +92,11 @@ apps/desktop/release/Aura-Setup-0.1.0.exe
 
 Production release builds use Electron Builder's signing/editing path and publish update metadata to the configured generic update provider.
 
+`npm run dist:mac` must run on macOS. It creates unsigned `.dmg` and `.zip` artifacts for internal testing. `npm run dist:mac:release` requires a Developer ID Application certificate and Apple notarization credentials.
+
 ## Icon Source
 
-The current desktop icon is copied from the web app's `public/pwa-512x512.png` into `apps/desktop/assets/aura-icon.png`, then converted to `apps/desktop/assets/aura-icon.ico`.
+The current desktop icon is copied from the web app's `public/pwa-512x512.png` into `apps/desktop/assets/aura-icon.png`, then converted to `apps/desktop/assets/aura-icon.ico` for Windows and `apps/desktop/assets/aura-icon.icns` for macOS.
 
 The web app remains the design source of truth while it is still in active development. Refresh the copied desktop icon when the web icon changes.
 

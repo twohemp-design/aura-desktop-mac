@@ -23,6 +23,20 @@ This mode creates:
 apps/desktop/release/Aura-Setup-0.1.0.exe
 ```
 
+On macOS, run this on a macOS machine:
+
+```bash
+npm run dist:mac
+```
+
+This mode creates local unsigned macOS artifacts:
+
+```text
+apps/desktop/release/Aura-0.1.0-arm64.dmg
+apps/desktop/release/Aura-0.1.0-arm64.zip
+apps/desktop/release/latest-mac.yml
+```
+
 Local builds are not suitable for public distribution because they are unsigned.
 
 ## Development GitHub Release
@@ -77,6 +91,42 @@ Production builds:
 - generate NSIS installer;
 - generate update metadata;
 - publish to the configured GitHub Releases or generic update provider when publishing is enabled.
+
+## Production macOS Release Build
+
+macOS release builds must run on macOS.
+
+Command:
+
+```bash
+export AURA_RELEASE_SIGNING="true"
+export AURA_UPDATE_PROVIDER="github"
+export AURA_GITHUB_OWNER="twohemp-design"
+export AURA_GITHUB_REPO="aura-desktop"
+export CSC_LINK="path-or-base64-developer-id-application-certificate"
+export CSC_KEY_PASSWORD="certificate-password"
+export APPLE_API_KEY="path-to-auth-key.p8"
+export APPLE_API_KEY_ID="apple-api-key-id"
+export APPLE_API_ISSUER="apple-api-issuer-id"
+npm run dist:mac:release
+```
+
+Required:
+
+- Apple Developer Program membership;
+- Developer ID Application certificate;
+- private certificate password stored outside the repository;
+- Apple notarization credentials;
+- public GitHub Releases or another public update hosting endpoint;
+- version bump before publishing.
+
+macOS production builds:
+
+- create a signed `.app`;
+- create `.dmg` for user installation;
+- create `.zip` and `latest-mac.yml` for `electron-updater`;
+- notarize the app so Gatekeeper accepts it on customer machines;
+- publish artifacts to the configured update provider when publishing is enabled.
 
 ## GitHub Releases
 
@@ -135,6 +185,8 @@ The app currently checks updates manually through the desktop bridge. Automatic 
 Never commit:
 
 - `.pfx` files;
+- `.p12` files;
+- `.p8` Apple API key files;
 - certificate passwords;
 - signing tokens;
 - update server credentials.

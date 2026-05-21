@@ -11,7 +11,10 @@
     "dev": "npm --workspace @aura/desktop run dev",
     "build": "npm --workspace @aura/desktop run build",
     "dist": "npm --workspace @aura/desktop run dist",
+    "dist:win": "npm --workspace @aura/desktop run dist:win",
+    "dist:mac": "npm --workspace @aura/desktop run dist:mac",
     "dist:release": "npm --workspace @aura/desktop run dist:release",
+    "dist:mac:release": "npm --workspace @aura/desktop run dist:mac:release",
     "typecheck": "npm --workspace @aura/desktop run typecheck"
   },
   "devDependencies": {

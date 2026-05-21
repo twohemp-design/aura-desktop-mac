@@ -203,7 +203,9 @@ const handleDeepLink = async (deepLink: string) => {
 };
 
 const createTray = () => {
-  tray = new Tray(getAssetPath("aura-icon.ico"));
+  const trayIcon = process.platform === "darwin" ? "aura-icon.png" : "aura-icon.ico";
+
+  tray = new Tray(getAssetPath(trayIcon));
   tray.setToolTip("Aura");
   tray.setContextMenu(Menu.buildFromTemplate([
     {
